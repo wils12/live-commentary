@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+transformers
+torch
+requests
+gtts
+soundfile
+python-multipart
+python-dotenv
+pytest

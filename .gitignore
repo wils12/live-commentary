@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+.venv/
+
+# Test / coverage
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Model cache
+*.bin
+*.safetensors
+models/
+
+# Static generated audio
+static/*.mp3
+
+# Docker
+*.log

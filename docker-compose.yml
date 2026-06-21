@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  commentary-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: abugzlife/live-commentary:latest
+    container_name: live_commentary_api
+    ports:
+      - "8002:8002"
+    env_file:
+      - .env
+    environment:
+      - PRIVACY_MODE=${PRIVACY_MODE:-private}
+      - MODEL_VARIANT=${MODEL_VARIANT:-quantized}
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - ./static:/app/static
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  redis:
+    image: redis:alpine
+    container_name: live_commentary_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
