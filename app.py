@@ -72,3 +72,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 if __name__ == "__main__":
     # Run with: uvicorn app:app --host 0.0.0.0 --port 8002
     uvicorn.run(app, host="0.0.0.0", port=8002)
+
+import os
+frontend_path = os.path.join(os.path.dirname(__file__), 'frontend', 'dist')
+if os.path.exists(frontend_path):
+    app.mount('/', StaticFiles(directory=frontend_path, html=True), name='frontend')
