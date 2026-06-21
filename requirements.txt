@@ -8,3 +8,5 @@ soundfile
 python-multipart
 python-dotenv
 pytest
+redis
+prometheus_client

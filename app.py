@@ -9,6 +9,9 @@ from starlette.responses import JSONResponse
 from model import generate_commentary
 from tts_coqui import synthesize_to_mp3
 from data_collection import fetch_match_transcript
+from adapters import get_adapter
+from cache import get_cached_commentary, set_cached_commentary
+from monitoring import metrics_endpoint, COMMENTARY_REQUESTS, COMMENTARY_GENERATION_TIME, CACHE_HITS
 
 app = FastAPI()
 load_dotenv()
@@ -30,12 +33,32 @@ class Chunk(BaseModel):
     # In a real system this would be the transcribed audio chunk
 
 @app.post("/comment")
-async def comment(chunk: Chunk):
-    # Generate text commentary
-    text_comment = generate_commentary(chunk.text)
-    # Generate audio MP3 and obtain URL
-    audio_url = synthesize_to_mp3(text_comment)
+async def comment(chunk: Chunk, source: str = "esports"):
+    COMMENTARY_REQUESTS.labels(source_type=source).inc()
+    
+    # 1. Check cache
+    cached = get_cached_commentary(chunk.text)
+    if cached:
+        CACHE_HITS.inc()
+        return cached
+
+    # 2. Process via adapter
+    adapter = get_adapter(source)
+    processed_text = adapter.process_chunk(chunk.text)
+    
+    # 3. Generate commentary and audio
+    with COMMENTARY_GENERATION_TIME.time():
+        text_comment = generate_commentary(processed_text)
+        audio_url = synthesize_to_mp3(text_comment)
+        
+    # 4. Cache the result
+    set_cached_commentary(chunk.text, text_comment, audio_url)
+    
     return {"commentary": text_comment, "audio_url": audio_url}
+
+@app.get("/metrics")
+async def metrics():
+    return metrics_endpoint()
 
 @app.get("/fetch_match")
 async def fetch_match(url: str):
